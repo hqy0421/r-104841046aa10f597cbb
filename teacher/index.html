@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#194442">
+  <title>纪轮 · 馆校练习台</title>
+  <link rel="stylesheet" href="./styles/main.css">
+  <link rel="stylesheet" href="./styles/panels.css">
+  <link rel="stylesheet" href="./styles/projector.css">
+  <script type="module" src="./desk.mjs"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="shell spread">
+      <div><p>纪轮</p><h1>馆校练习台</h1></div>
+      <a href="../index.html">回到对照盘</a>
+    </div>
+  </header>
+  <main class="shell">
+    <nav aria-label="馆校练习台" class="tabs">
+      <button type="button" data-panel="year-room" aria-current="true">年份切片</button>
+      <button type="button" data-panel="editor">编排课程</button>
+      <button type="button" data-panel="learner">作答</button>
+      <button type="button" data-panel="archives">复核与交接</button>
+      <button type="button" data-panel="cohorts">课程汇总</button>
+      <button type="button" data-panel="rule-room">周期讲义</button>
+      <button type="button" data-panel="catalog-room">馆藏校对</button>
+      <button type="button" data-panel="projector">课程投屏</button>
+    </nav>
+    <p id="status" aria-live="polite" role="status"></p>
+    <section id="year-room" class="card">
+      <div class="spread">
+        <h2>年份切片</h2>
+        <a id="open-day">回原盘看所选轴日</a>
+      </div>
+      <form id="year-scope" class="fields">
+        <label>历法<select name="calendar"></select></label>
+        <label>定位轴日<input name="axis" type="number" min="-1000000" max="1000000" value="0" required></label>
+        <button type="submit">查看该年</button>
+      </form>
+      <div class="date-strip">
+        <button type="button" id="earlier-year">前一纪年</button>
+        <p id="year-heading"></p>
+        <button type="button" id="later-year">后一纪年</button>
+      </div>
+      <div id="year-chart" class="year-chart"></div>
+      <div class="columns">
+        <div id="year-periods"></div>
+        <article class="period-proof">
+          <h3 id="period-name"></h3>
+          <dl id="period-detail"></dl>
+          <a id="open-period" hidden>在原盘看这期首日</a>
+        </article>
+      </div>
+    </section>
+    <section id="editor" class="card" hidden>
+      <div class="spread">
+        <h2>编排课程</h2>
+        <label>课程存档 <select id="edit-picker"></select></label>
+        <button type="button" id="new">新建</button>
+      </div>
+      <form id="lesson-form">
+        <label>课程标题<input name="title" maxlength="80" required></label>
+        <label>课程说明<textarea name="overview" rows="2" maxlength="500"></textarea></label>
+        <div id="exercise-list"></div>
+        <div class="actions">
+          <button type="submit">保存课程</button>
+          <button type="button" id="discard-lesson" class="light" disabled>移除此课程</button>
+        </div>
+      </form>
+      <details>
+        <summary>编辑一道练习</summary>
+        <form id="exercise-form">
+          <div class="fields">
+            <label>练习类型<select name="type"></select></label>
+            <label>题目名称<input name="title" maxlength="65" required></label>
+          </div>
+          <label>额外提示<textarea name="instruction" rows="2" maxlength="400"></textarea></label>
+          <div class="fields" id="axis-fields">
+            <label>起始历法<select name="from"></select></label>
+            <label>对照历法<select name="to"></select></label>
+            <label>轴日<input name="axis" type="number" min="-1000000" max="1000000"></label>
+          </div>
+          <div class="fields" id="year-fields" hidden>
+            <label>指定历法<select name="calendar"></select></label>
+            <label>该年内任意轴日<input name="year_axis" type="number" min="-1000000" max="1000000"></label>
+          </div>
+          <div id="audit-fields" hidden>
+            <label>藏品 <select id="example"><option value="">手录</option></select></label>
+            <label>原刻<textarea name="raw" rows="2" maxlength="200"></textarea></label>
+            <label>见证轴日<input name="witness" maxlength="18"></label>
+          </div>
+          <div class="actions">
+            <button type="submit" id="commit-exercise">加入课程</button>
+            <button type="button" id="cancel-exercise" class="light" hidden>取消编辑</button>
+          </div>
+        </form>
+      </details>
+    </section>
+    <section id="learner" class="card" hidden>
+      <h2>作答</h2>
+      <form id="start-form" class="fields">
+        <label>选一门课程<select name="lesson" required></select></label>
+        <label>作答署名<input name="student" maxlength="45" required></label>
+        <button type="submit">开始</button>
+      </form>
+      <p id="attempt-recovery"></p>
+      <div class="actions">
+        <button type="button" id="resume-attempt" hidden>继续上一份答卷</button>
+        <button type="button" id="forget-attempt" class="light" hidden>清除未保存答卷</button>
+      </div>
+      <details id="run-progress" hidden>
+        <summary>当前作答进度 <span id="progress-totals"></span></summary>
+        <ol id="progress-cards"></ol>
+      </details>
+      <article id="attempt" hidden>
+        <p id="step"></p>
+        <h3 id="practice-title"></h3>
+        <div id="practice-question"></div>
+        <form id="answer-form">
+          <div id="answer-fields"></div>
+          <button type="submit">检查答案</button>
+        </form>
+        <section id="feedback-card" aria-live="polite" hidden>
+          <h3 id="feedback-heading"></h3>
+          <p id="feedback-text"></p>
+          <button type="button" id="continue">继续</button>
+        </section>
+      </article>
+      <article id="completed" hidden>
+        <h3>本次课程已完成</h3>
+        <p id="score"></p>
+        <button type="button" id="record-run">保存作答</button>
+      </article>
+    </section>
+    <section id="archives" class="card" hidden>
+      <div class="spread">
+        <h2>复核与交接</h2><button type="button" id="archive-refresh" class="light">重读档案</button>
+      </div>
+      <div class="columns archive-grid">
+        <div>
+          <h3>课程</h3>
+          <div id="lessons"></div>
+          <h3>传递课程</h3>
+          <div class="actions">
+            <button type="button" id="backup" class="light">下载课程 JSON</button>
+            <label>选取课程文件<input id="backup-source" type="file" accept="application/json,.json"></label>
+            <button type="button" id="load-backup">导入课程副本</button>
+          </div>
+        </div>
+        <div>
+          <h3>已保存作答</h3>
+          <label>按署名或课程找 <input id="run-filter" type="search" maxlength="80"></label>
+          <div id="past"></div>
+          <section id="run-detail" class="period-proof" hidden>
+            <h3 id="run-name"></h3>
+            <p id="run-info"></p>
+            <div id="run-answers"></div>
+            <div class="actions">
+              <button type="button" id="download-review">下载复核记录</button>
+              <button type="button" id="remove-review" class="light">移除此作答</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <section id="cohorts" class="card" hidden>
+      <h2>同修订课程汇总</h2>
+      <div class="fields">
+        <label>课程修订<select id="cohort-select"></select></label>
+        <label>筛选署名<input type="search" id="cohort-query" maxlength="45"></label>
+      </div>
+      <p id="cohort-top" role="status"></p>
+      <div class="actions">
+        <button type="button" id="cohort-summary">下载错答汇总</button>
+        <button type="button" id="cohort-details" class="light">下载答卷明细</button>
+      </div>
+      <div id="cohort-body"></div>
+    </section>
+    <section id="rule-room" class="card" hidden>
+      <h2>周期讲义</h2>
+      <form id="cycle-scope" class="fields">
+        <label>历法<select name="calendar"></select></label>
+        <label>轴日<input type="number" name="axis" min="-1000000" max="1000000" value="0" required></label>
+        <button type="submit">查看所在周期</button>
+      </form>
+      <p id="cycle-note"></p>
+      <div class="date-strip">
+        <button type="button" id="prev-cycle">前一周期</button>
+        <h3 id="cycle-heading"></h3>
+        <button type="button" id="next-cycle">后一周期</button>
+      </div>
+      <div id="cycle-grid"></div>
+      <div class="columns">
+        <section class="period-proof" id="cycle-member" hidden>
+          <h3 id="cycle-member-heading"></h3>
+          <dl id="cycle-member-values"></dl>
+          <div id="cycle-member-actions" class="actions"></div>
+        </section>
+        <div><button type="button" id="cycle-download" class="light">下载当前周期讲义</button></div>
+      </div>
+    </section>
+    <section id="catalog-room" class="card" hidden>
+      <h2>馆藏校对</h2>
+      <form id="library-filter" class="fields">
+        <label>历法<select name="calendar"></select></label>
+        <label>结果<select name="status"></select></label>
+        <label>查原刻或藏品<input type="search" name="lookup" maxlength="100"></label>
+        <label>顺序<select name="order"><option value="catalog">馆藏顺序</option><option value="day">按有效刻日</option></select></label>
+      </form>
+      <p id="library-count"></p>
+      <div class="columns">
+        <div id="library-list"></div>
+        <section id="source-card" class="period-proof" hidden>
+          <h3 id="source-heading"></h3>
+          <p>原刻</p>
+          <pre id="source-raw"></pre>
+          <p>独立见证</p>
+          <pre id="source-witness"></pre>
+          <p id="source-verdict"></p>
+          <dl id="source-state"></dl>
+          <div id="source-links" class="actions"></div>
+          <div class="actions">
+            <button type="button" id="source-download" class="light">下载校对摘记</button>
+            <button type="button" id="source-to-draft">用于课程练习</button>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section id="projector" class="card" hidden>
+      <h2>课程投屏</h2>
+      <form id="talk-form" class="fields">
+        <label>课程修订<select name="lesson" required></select></label>
+        <button type="submit">打开投屏稿</button>
+      </form>
+      <article id="projection" aria-label="课程投屏稿" hidden>
+        <div>
+          <p id="talk-caption" class="quiet"></p>
+          <h3 id="talk-title"></h3>
+          <p id="talk-kind" class="quiet"></p>
+          <div id="talk-prompt"></div>
+        </div>
+        <div id="talk-answer" aria-live="polite" hidden>
+          <h4>讲解对照</h4>
+          <div id="talk-proof"></div>
+          <div id="talk-spans"></div>
+          <div id="talk-links" class="actions"></div>
+        </div>
+        <div id="talk-controls" class="actions">
+          <button type="button" id="talk-prev" class="light">上一题</button>
+          <button type="button" id="talk-next" class="light">下一题</button>
+          <button type="button" id="talk-reveal" aria-expanded="false">揭示解答</button>
+          <button type="button" id="talk-full" class="light">全屏</button>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
+

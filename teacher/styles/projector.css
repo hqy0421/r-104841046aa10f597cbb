@@ -1,0 +1,54 @@
+#projection {
+  min-height: 19rem;
+  display: grid;
+  align-content: space-between;
+  gap: .95rem;
+  border: 1px solid #6b918a;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: .55rem;
+  background: #143d3a;
+  color: #fafdfb;
+}
+#projection:fullscreen {
+  border: 0;
+  border-radius: 0;
+  overflow: auto;
+  padding: clamp(1.2rem, 4vw, 4.2rem);
+}
+#projection:fullscreen h3 { font-size: clamp(1.7rem, 5vw, 3.5rem); }
+#projection:fullscreen #talk-prompt {
+  font-size: clamp(1.15rem, 2.8vw, 2.15rem);
+  max-width: 50ch;
+}
+#projection .quiet { color: #c0d8d2; }
+#talk-title { font-size: clamp(1.35rem, 3vw, 2.2rem); }
+#talk-prompt {
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+#talk-prompt p { white-space: pre-wrap; }
+#talk-answer {
+  padding: .61rem .75rem;
+  border-left: 3px solid #adb46d;
+  background: #eaf1d8;
+  color: #263820;
+}
+#talk-answer h4 { font-size: 1rem; }
+#talk-proof p { overflow-wrap: anywhere; }
+#talk-links { gap: .75rem; }
+.projector-months { max-width: 30rem; font-size: 1rem; }
+.projector-months dt { color: #30492b; }
+#projection .light { background: #fff; color: #194442; }
+#projection .light:hover { background: #d8ebe4; }
+#talk-reveal { background: #f8d9a8; border-color: #f8d9a8; color: #38240b; }
+#talk-reveal:hover { background: #fff0d5; }
+#projection [disabled] { opacity: .55; }
+@media (max-width: 43rem) {
+  #talk-controls { gap: .4rem; }
+}
+@media print {
+  #projection { min-height: 0; border: 0; background: none; color: black; }
+  #projection .quiet { color: #333; }
+  #talk-controls { display: none; }
+}
+

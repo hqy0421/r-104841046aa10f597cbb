@@ -1,0 +1,122 @@
+:root {
+  color: #1a3331;
+  background: #e7edeb;
+  font: 16px/1.48 system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+  --paper: #fff;
+  --surface: #f3f7f6;
+  --line: #a9c2bf;
+  --quiet: #445f5e;
+  --accent: #194442;
+  --focus: #975727;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+h1, h2, h3, h4, p { margin: 0 0 .5rem; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.15rem; }
+h4 { font-size: 1rem; }
+.mast {
+  background: var(--accent);
+  color: white;
+  padding: 1.3rem 0;
+}
+.mast a { color: #fff; }
+.mast p { font-size: .88rem; color: #d1e3e1; }
+.mast h1 { margin-bottom: 0; }
+.shell { width: min(79rem, calc(100% - 2rem)); margin: auto; }
+main { padding-bottom: 2rem; }
+.spread {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem 1.1rem;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1rem;
+}
+.tabs button { background: white; color: var(--accent); border-color: var(--line); }
+.tabs button[aria-current] { background: var(--accent); color: white; border-color: var(--accent); }
+.card {
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  padding: 1.05rem;
+  background: var(--paper);
+}
+a { color: #12574e; text-underline-offset: .16em; }
+#status { margin: .4rem 0; color: #743609; }
+#status:empty { margin: .6rem 0; }
+label { display: block; font-size: .88rem; font-weight: 650; }
+input, select, button, textarea { font: inherit; }
+button {
+  display: inline-block;
+  color: #fff;
+  background: var(--accent);
+  padding: .45rem .68rem;
+  min-height: 2.55rem;
+  border: 1px solid var(--accent);
+  border-radius: .38rem;
+  cursor: pointer;
+}
+button:hover { background: #113332; }
+button:disabled { opacity: .57; cursor: default; }
+button.light {
+  color: var(--accent);
+  background: white;
+  border-color: #88aaa7;
+}
+button.light:hover { background: #deeeea; }
+input, select, textarea {
+  background: white;
+  color: #1a3331;
+  border: 1px solid #8ba9a5;
+  border-radius: .35rem;
+  min-height: 2.55rem;
+  padding: .38rem .46rem;
+  max-width: 100%;
+}
+label > input, label > select, label > textarea { display: block; }
+textarea { resize: vertical; width: 100%; }
+input[type=number] { width: 8.5rem; }
+button:focus-visible, a:focus-visible, input:focus-visible,
+textarea:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fields, .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem .7rem;
+  align-items: end;
+}
+.actions { align-items: center; }
+form > :not(:last-child) { margin-bottom: .72rem; }
+form.fields > :not(:last-child) { margin-bottom: 0; }
+form { margin-bottom: .8rem; }
+details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: .67rem;
+}
+summary { cursor: pointer; font-weight: 700; }
+details form { margin: .85rem 0 0; }
+.quiet { color: var(--quiet); font-size: .88rem; }
+dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .35rem .7rem;
+  margin: .45rem 0;
+}
+dt { color: var(--quiet); }
+dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 40rem) {
+  .shell { width: calc(100% - 1rem); }
+  .mast { padding: .7rem 0; }
+  .card { padding: .75rem; }
+}
+

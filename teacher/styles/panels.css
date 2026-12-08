@@ -1,0 +1,140 @@
+.date-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin: .6rem 0;
+}
+.date-strip p { margin: 0; text-align: center; font-weight: 690; }
+.year-chart {
+  overflow: auto;
+  background: #f4f9f7;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+}
+.year-chart svg {
+  display: block;
+  width: 100%;
+  min-width: 33rem;
+}
+.year-chart [role=button] { cursor: pointer; }
+.year-chart [role=button]:hover rect { stroke: #133f33; stroke-width: 2px; }
+.slice-title { font-size: 14px; font-weight: 700; fill: #fff; pointer-events: none; }
+.chart-label { font-size: 13px; fill: #31524c; }
+.date-marker { stroke: #112f28; stroke-width: 2px; stroke-dasharray: 4 2; pointer-events: none; }
+.columns {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) minmax(15rem, 1.2fr);
+  align-items: start;
+  gap: 1rem;
+  margin-top: .9rem;
+}
+#year-periods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: .42rem;
+}
+.month-link { margin: 0; min-width: 0; }
+.month-link button { display: block; }
+.month-link button[aria-pressed=true] { background: #d2eae2; border-color: #296b59; }
+.month-link small { padding-left: .22rem; color: #754111; }
+.period-proof {
+  padding: .8rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: #edf5f3;
+}
+.period-proof dl { font-size: .87rem; }
+.period-proof a { display: inline-block; margin-top: .45rem; }
+.entry {
+  margin: .45rem 0;
+  border: 1px solid var(--line);
+  border-left: 3px solid #729b93;
+  background: #f6faf9;
+  border-radius: .36rem;
+  padding: .58rem;
+}
+.entry p { overflow-wrap: anywhere; }
+.entry .actions { gap: .4rem; }
+.entry button { min-height: 2.16rem; padding: .25rem .4rem; font-size: .87rem; }
+#lesson-form > label { max-width: 39rem; }
+#lesson-form input[name=title] { width: 100%; }
+#exercise-form input[name=title] { width: min(24rem, 75vw); }
+#start-form { padding-bottom: .85rem; border-bottom: 1px solid var(--line); }
+#practice-question {
+  margin: .7rem 0;
+  padding: .63rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+#practice-question p, #feedback-text { overflow-wrap: anywhere; white-space: pre-wrap; }
+#practice-question p:last-child { margin-bottom: 0; }
+#step { color: var(--quiet); font-size: .9rem; }
+#feedback-card {
+  margin-top: .7rem;
+  border: 1px solid var(--line);
+  background: #e7f1eb;
+  padding: .65rem;
+}
+#feedback-card[data-outcome=review] { background: #fcf0dc; }
+#completed {
+  border: 1px solid var(--line);
+  padding: .85rem;
+  background: var(--surface);
+}
+.archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#run-detail { margin-top: .7rem; }
+#run-filter { width: 100%; }
+@media (max-width: 45rem) {
+  .columns { grid-template-columns: 1fr; }
+  .date-strip { flex-wrap: wrap; }
+  .date-strip p { flex: 1 1 10rem; }
+}
+@media print {
+  .tabs, button, .mast a { display: none; }
+  .card { border: 0; }
+  h3 { break-after: avoid; }
+}
+
+
+#cycle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.7rem, 1fr));
+  gap: .52rem;
+}
+.cycle-year {
+  display: grid;
+  gap: .45rem;
+  justify-items: start;
+  border: 1px solid var(--line);
+  border-radius: .36rem;
+  padding: .6rem;
+  background: #f3f8f6;
+}
+.cycle-year meter, #cohort-body meter { width: 100%; }
+.cycle-year p { font-size: .86rem; }
+#library-count, #cohort-top { color: var(--quiet); }
+#source-raw, #source-witness {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: .52rem;
+}
+#source-links:has(a) { margin-top: .7rem; margin-bottom: .65rem; }
+#cohort-body ul { margin-block: .4rem; padding-left: 1.35rem; }
+#cohort-body details { margin-top: .4rem; }
+
+#run-progress { margin-bottom: .7rem; }
+#progress-cards { list-style: none; padding-left: 0; margin: .5rem 0 0; }
+#progress-cards li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem .45rem;
+  border-bottom: 1px solid var(--line);
+}
+#progress-cards li[aria-current] { background: #d7eae5; }
+#progress-cards .good { color: #206343; }
+#progress-cards .reviewed { color: #806022; }

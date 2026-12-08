@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183f3d">
+  <title>纪轮 · 科学馆历法对照盘</title>
+  <link rel="stylesheet" href="./app/style.css">
+  <script type="module" src="./app/main.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="page">
+      <p>科学馆 / 虚构历法</p>
+      <h1>纪轮</h1>
+      <p class="tagline">同一个日子，在三种历法里叫什么？</p>
+      <nav aria-label="展项目录"><a href="#read">对照盘</a><a href="#audit">原刻核对</a><a href="#exhibit">展签</a><a id="teacher-room" href="./teacher/">馆校练习台</a></nav>
+    </div>
+  </header>
+  <main class="page">
+    <section class="panel" id="read" aria-labelledby="read-heading">
+      <h2 id="read-heading">历法对照盘</h2>
+      <div id="calendars" class="calendar-strip" role="group" aria-label="读盘历法"></div>
+      <div class="layout">
+        <div class="instrument">
+          <div id="ring" class="ring" aria-hidden="true"></div>
+          <div class="readout" aria-hidden="true"><span>公共轴日</span><strong id="axis-number"></strong></div>
+          <div class="steps">
+            <button type="button" id="previous">← 前一日</button>
+            <button type="button" id="next">后一日 →</button>
+          </div>
+          <div id="legend" class="legend" role="group" aria-label="跳至各期第一日"></div>
+        </div>
+        <div class="controls">
+          <p class="readout-line" id="date-output" role="status"></p>
+          <form id="native-form">
+            <fieldset>
+              <legend>按历日查</legend>
+              <div class="fields">
+                <label>纪元<select id="era" required></select></label>
+                <label>纪年<input id="year" inputmode="numeric" value="1" required></label>
+                <label>月／闰期<select id="period" required></select></label>
+                <label>期内日<input id="day" inputmode="numeric" value="1" required></label>
+              </div>
+              <button type="submit" class="primary">查对应轴日</button>
+            </fieldset>
+          </form>
+          <form id="axis-form">
+            <fieldset>
+              <legend>按轴日查</legend>
+              <div class="form-row">
+                <label class="visually-hidden" for="axis">公共轴日</label>
+                <input id="axis" inputmode="text" required>
+                <button type="submit">反查历日</button>
+              </div>
+            </fieldset>
+          </form>
+          <p class="error" id="lookup-error" role="alert" hidden></p>
+          <details><summary>这部历法的闰期与纪元</summary><p id="rule-note"></p></details>
+        </div>
+      </div>
+      <h3>同一轴日</h3>
+      <ul class="comparison" id="comparison"></ul>
+    </section>
+
+    <section class="panel" id="audit" aria-labelledby="audit-heading">
+      <h2 id="audit-heading">原刻核对</h2>
+      <p>把展品上的刻字与独立见证轴日比较。语法正确的刻字也可能指向一个不存在的日子。</p>
+      <label>馆藏样本<select id="specimen"></select></label>
+      <form id="audit-form">
+        <label>原刻<textarea id="raw" rows="2" spellcheck="false" required aria-describedby="syntax-note"></textarea></label>
+        <p id="syntax-note" class="hint">格式为 历法/纪元/年/期/日。各历的代码可在上面的规则说明中查看。</p>
+        <label>见证轴日（可空）<input id="witness" inputmode="text"></label>
+        <div class="actions">
+          <button type="submit" class="primary">核对原刻</button>
+          <button type="button" id="open-inscription" disabled>在盘上看刻日</button>
+        </div>
+      </form>
+      <p id="audit-output" role="status"></p>
+    </section>
+
+    <section class="panel" id="exhibit" aria-labelledby="exhibit-heading">
+      <div class="section-title"><h2 id="exhibit-heading">展签预览</h2><button id="save" type="button" class="primary">下载文本展签</button></div>
+      <pre id="card"></pre>
+    </section>
+  </main>
+</body>
+</html>
