@@ -3,7 +3,9 @@ import {
 } from "../chronology/dates.mjs";
 import { specimens } from "../data/specimens.mjs";
 import { paintRing, ringLayout, ringPointer } from "../dial/ring.mjs";
-import { buildCard, cardText } from "../exhibit/card.mjs";
+import { cardText } from "../exhibit/card.mjs";
+import { recomputeCard } from "../exhibit/recompute.mjs";
+import { snapshotForward, snapshotReverse } from "../exhibit/snapshot.mjs";
 import { auditTitles } from "../inscriptions/audit.mjs";
 import { calendars } from "../rules/catalog.mjs";
 import { Reading } from "../session/reading.mjs";
@@ -27,6 +29,9 @@ const auditOutput = byId("audit-output");
 const openInscription = byId("open-inscription");
 
 let activeLayout;
+// 当前冻结展签：只在一次正查或反查成功时生成，之后换盘、翻日、
+// 改做另一方向查询都不改写它，保证收件人拿到的依据可复算原结果。
+let frozenCard = null;
 
 function setOptions(select, entries) {
   select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
@@ -119,11 +124,58 @@ function renderReading() {
     return item;
   });
   byId("comparison").replaceChildren(...rows);
-  renderCard();
+}
+
+function cardStatusText(card) {
+  const direction = card.direction === "forward" ? "正查" : "反查";
+  if (card.direction === "forward") {
+    const { era, year, period, day } = card.input;
+    return `已冻结一份${direction}展签：${card.rule.name} ${era} ${year} 年 ${period} ${day} 日 → 轴日 ${card.result.axis}。换盘或再查不会改写本签。`;
+  }
+  return `已冻结一份${direction}展签：轴日 ${card.input.axis} → ${card.rule.name} ${card.result.canonical}。换盘或再查不会改写本签。`;
 }
 
 function renderCard() {
-  byId("card").textContent = cardText(buildCard(reading));
+  if (!frozenCard) {
+    byId("card").textContent = "完成一次正查（按历日查）或反查（按轴日查）后，这里会生成一份独立展签，内嵌原输入与可复算的历法依据。";
+    byId("card-status").textContent = "";
+    return;
+  }
+  byId("card").textContent = cardText(frozenCard);
+  byId("card-status").textContent = cardStatusText(frozenCard);
+}
+
+// 只把核对结论附加到当前冻结展签的副本上；不重新生成展签、不动换算依据。
+function attachAuditToCard() {
+  if (!frozenCard || !reading.audit) return;
+  frozenCard = {
+    ...frozenCard,
+    audit: { ...reading.audit, verdict: auditTitles[reading.audit.status] },
+  };
+  renderCard();
+}
+
+function freezeCard(card) {
+  frozenCard = card;
+  renderCard();
+}
+
+function runRecheck() {
+  if (!frozenCard) {
+    showError("还没有已生成的展签，无法复算。");
+    return;
+  }
+  // 复算只读取展签内嵌依据；即使眼前已经换了另一部历法的盘，也不参与计算。
+  const outcome = recomputeCard(frozenCard);
+  if (outcome.ok) {
+    const s = outcome.steps;
+    const detail = outcome.direction === "forward"
+      ? `复算通过：年首轴日 ${s.yearStart}，期前 ${s.priorDays} 日，轴日 ${s.axis}。`
+      : `复算通过：周期序号 ${s.block}、周期内偏移 ${s.offset}，年首轴日 ${s.yearStart}，年内第 ${s.yearDay} 日，落在 ${s.era} ${s.year} 年 ${s.period} ${s.day} 日。`;
+    byId("card-status").textContent = `本签复算通过（仅用签内依据，未使用当前盘）。${detail}`;
+  } else {
+    byId("card-status").textContent = `无法完整复算：止步于「${outcome.step}」——${outcome.reason}（未改用眼前的盘）。`;
+  }
 }
 
 function currentSpecimen() {
@@ -142,7 +194,7 @@ function inspect() {
   auditOutput.textContent = `${auditTitles[result.status]}。 ${result.detail}`;
   auditOutput.dataset.status = result.status;
   openInscription.disabled = result.axis == null;
-  renderCard();
+  attachAuditToCard();
 }
 
 function specimenChanged() {
@@ -158,16 +210,35 @@ function clearAudit() {
   auditOutput.textContent = "请核对当前原刻。";
   delete auditOutput.dataset.status;
   openInscription.disabled = true;
-  renderCard();
+  if (frozenCard?.audit) {
+    frozenCard = { ...frozenCard, audit: null };
+    renderCard();
+  }
 }
 
 byId("native-form").addEventListener("submit", event => {
   event.preventDefault();
-  act(() => reading.seekDate(era.value, integer(year.value), period.value, integer(day.value)));
+  act(() => {
+    const input = {
+      calendar: reading.calendar,
+      era: era.value,
+      year: integer(year.value),
+      period: period.value,
+      day: integer(day.value),
+    };
+    reading.seekDate(input.era, input.year, input.period, input.day);
+    // 正查成功：冻结一份带原历日输入与全部依据的独立展签。
+    freezeCard(snapshotForward(input));
+  });
 });
 byId("axis-form").addEventListener("submit", event => {
   event.preventDefault();
-  act(() => reading.seekAxis(integer(axisInput.value, true)));
+  act(() => {
+    const axis = integer(axisInput.value, true);
+    reading.seekAxis(axis);
+    // 反查成功：冻结一份带原轴日输入与全部依据的独立展签。
+    freezeCard(snapshotReverse(axis, reading.calendar));
+  });
 });
 era.addEventListener("change", () => refreshPeriodOptions());
 year.addEventListener("input", () => refreshPeriodOptions());
@@ -190,13 +261,22 @@ openInscription.addEventListener("click", () => {
   byId("read-heading").scrollIntoView({ block: "start" });
 });
 byId("save").addEventListener("click", () => {
-  const card = buildCard(reading);
-  const url = URL.createObjectURL(new Blob([cardText(card)], { type: "text/plain;charset=utf-8" }));
+  if (!frozenCard) {
+    showError("还没有已生成的展签，请先完成一次正查或反查。");
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([cardText(frozenCard)], { type: "text/plain;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `eradial-${card.axis}.txt`;
+  link.download = `eradial-${frozenCard.direction}-${frozenCard.result.axis}.txt`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+byId("recheck").addEventListener("click", runRecheck);
 
+// 打开页面时若链接带入了轴日，先冻结一份反查展签作为可复算起点；
+// 否则不预生成，等讲解员主动做一次查询。
+if (startingDay) {
+  freezeCard(snapshotReverse(startingDay.axis, startingDay.calendar));
+}
 renderReading();

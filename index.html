@@ -80,7 +80,14 @@
     </section>
 
     <section class="panel" id="exhibit" aria-labelledby="exhibit-heading">
-      <div class="section-title"><h2 id="exhibit-heading">展签预览</h2><button id="save" type="button" class="primary">下载文本展签</button></div>
+      <div class="section-title">
+        <h2 id="exhibit-heading">展签预览</h2>
+        <div class="actions">
+          <button id="recheck" type="button">按本签复算</button>
+          <button id="save" type="button" class="primary">下载文本展签</button>
+        </div>
+      </div>
+      <p class="hint" id="card-status"></p>
       <pre id="card"></pre>
     </section>
   </main>

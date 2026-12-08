@@ -96,6 +96,33 @@ try {
   await page.send("Page.navigate", {url: origin});
   await until(() => run(() => document.querySelector("#comparison")?.children.length === 3), "native reading");
   await run(() => {
+    // 反查轴日 577，生成冻结展签。
+    const axis = document.getElementById("axis");
+    axis.value = "577";
+    document.getElementById("axis-form").dispatchEvent(new Event("submit", { cancelable: true }));
+  });
+  await until(() => run(() => document.getElementById("card-status").textContent.includes("反查展签") &&
+    document.getElementById("card").textContent.includes("历法依据")), "frozen reverse card");
+  const beforeSwitch = await run(() => document.getElementById("card").textContent);
+  await run(() => {
+    // 换到棱镜历再做一次反查：已冻结的潮汐历展签不得被改写。
+    document.querySelectorAll("#calendars button")[1].click();
+    const axis = document.getElementById("axis");
+    axis.value = "-19";
+    document.getElementById("axis-form").dispatchEvent(new Event("submit", { cancelable: true }));
+  });
+  await until(() => run(() => document.getElementById("axis-number").textContent === "-19"), "second lookup applied to dial");
+  const afterSwitch = await run(() => document.getElementById("card").textContent);
+  if (afterSwitch !== beforeSwitch) throw new Error("frozen card was rewritten by another dial lookup");
+  await run(() => document.getElementById("recheck").click());
+  await until(() => run(() => document.getElementById("card-status").textContent.includes("复算通过")),
+    "card recomputes from its own embedded evidence");
+  const tampered = await run(() => {
+    const pre = document.getElementById("card").textContent;
+    return pre.includes("浮汐") && pre.includes("577");
+  });
+  if (!tampered) throw new Error("frozen card lost original input and basis after switching dials");
+  await run(() => {
     const picker = document.getElementById("specimen");
     picker.value = "ER-02";
     picker.dispatchEvent(new Event("change"));

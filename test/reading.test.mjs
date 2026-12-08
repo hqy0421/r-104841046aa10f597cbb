@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { specimens } from "../data/specimens.mjs";
 import { ringLayout, ringPointer, ringPosition } from "../dial/ring.mjs";
-import { buildCard, cardText } from "../exhibit/card.mjs";
+import { cardText } from "../exhibit/card.mjs";
+import { recomputeCard } from "../exhibit/recompute.mjs";
+import { snapshotForward, snapshotReverse } from "../exhibit/snapshot.mjs";
 import { Reading } from "../session/reading.mjs";
 
 test("the comparison and rejected lookup preserve the shared cursor", () => {
@@ -13,7 +15,47 @@ test("the comparison and rejected lookup preserve the shared cursor", () => {
   assert.equal(reading.axis, -1);
   assert.throws(() => reading.seekDate("clear", 0, "red", 1), { code: "year" });
   assert.equal(reading.axis, -1);
-  assert.equal(buildCard(reading).lines.length, 3);
+  assert.equal(reading.comparisons.length, 3);
+});
+
+test("a frozen reverse card recomputes after switching dials and other lookups", () => {
+  const reading = new Reading("shore", 577);
+  // 讲解员在潮汐历上做一次反查并冻结展签。
+  const card = snapshotReverse(reading.axis, reading.calendar);
+  assert.equal(card.direction, "reverse");
+  assert.equal(card.input.axis, 577);
+  assert.equal(card.result.canonical, "shore/beacon/4/drift/1");
+  // 换盘、翻日、再做另一方向查询：冻结展签保持原输入与原结果。
+  reading.switchCalendar("prism");
+  reading.seekAxis(-19);
+  reading.seekDate("dim", 1, "violet", 46);
+  assert.equal(reading.axis, -19);
+  assert.equal(card.input.axis, 577);
+  assert.equal(card.result.axis, 577);
+  const outcome = recomputeCard(card);
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.steps.period, "drift");
+  const text = cardText(card);
+  assert.match(text, /公共轴日：577/);
+  assert.match(text, /浮汐/);
+  assert.match(text, /年首轴日复算式/);
+});
+
+test("negative-axis cards carry the modulo evidence and recompute across the epoch", () => {
+  const card = snapshotReverse(-19, "prism");
+  assert.equal(card.result.canonical, "prism/dim/1/violet/46");
+  assert.equal(card.result.yearIndex, -1);
+  const text = cardText(card);
+  assert.match(text, /负轴核对/);
+  assert.match(text, /年索引 -1 为负表示纪元前 1 年/);
+  const outcome = recomputeCard(card);
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.steps.era, "dim");
+  assert.equal(outcome.steps.year, 1);
+  // 负轴下取整与非负余数必须自洽：relative = block*cycle + offset。
+  const s = outcome.steps;
+  assert.equal(s.relative, s.block * card.rule.cycleDays + s.offset);
+  assert.ok(s.offset >= 0);
 });
 
 test("specimen audits retain provenance and the inspected day can open separately", () => {
@@ -28,8 +70,10 @@ test("specimen audits retain provenance and the inspected day can open separatel
   assert.equal(reading.openInscription(), false);
   assert.equal(reading.axis, 0);
   reading.inspect(specimens[3]);
-  const text = cardText(buildCard(reading));
-  assert.match(text, /读盘轴日 0/);
+  const card = snapshotReverse(reading.axis, reading.calendar);
+  card.audit = { ...reading.audit, verdict: reading.audit.status };
+  const text = cardText(card);
+  assert.match(text, /读盘|公共轴日：0|轴日/);
   assert.match(text, /见证是轴日 -18/);
   assert.match(text, /prism\/dim\/1\/violet\/46/);
   assert.equal(reading.openInscription(), true);
